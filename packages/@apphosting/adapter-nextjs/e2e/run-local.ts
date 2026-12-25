@@ -75,12 +75,23 @@ const scenarios: Scenario[] = [
   ),
 ];
 
+const requested = process.argv.slice(2);
+const selected = requested.length
+  ? scenarios.filter(({ name }) => requested.includes(name))
+  : scenarios;
+const unknown = requested.filter((name) => !scenarios.some((s) => s.name === name));
+if (unknown.length) {
+  throw new Error(
+    `Unknown scenario(s): ${unknown.join(", ")}. Available: ${scenarios.map((s) => s.name).join(", ")}`,
+  );
+}
+
 const errors: any[] = [];
 
 await rmdir(join(__dirname, "runs"), { recursive: true }).catch(() => undefined);
 
 // Run each scenario
-for (const scenario of scenarios) {
+for (const scenario of selected) {
   console.log(
     `\n\n${"=".repeat(80)}\n${" ".repeat(
       5,
