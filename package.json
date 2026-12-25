@@ -5,6 +5,7 @@
     "build": "./scripts/build.js",
     "build:watch": "lerna watch -- lerna run build",
     "test": "./scripts/test.js",
+    "test:unit": "npm run test:unit --workspaces --if-present",
     "publish": "./scripts/publish.js",
     "lint": "eslint packages/* scripts/*",
     "lint:quiet": "eslint packages/* scripts/* --quiet",

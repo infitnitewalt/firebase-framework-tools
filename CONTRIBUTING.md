@@ -26,3 +26,11 @@ information on using pull requests.
 
 This project follows [Google's Open Source Community
 Guidelines](https://opensource.google/conduct/).
+
+## Running tests locally
+
+Run `npm ci` and `npm run build` from the repository root. Rebuild after changes to shared dependencies.
+
+- Use `npm run test:unit` for a quick check across workspaces without installing and building starter apps.
+- Use `npm run test:unit -w @apphosting/adapter-nextjs` to check just the Next.js adapter.
+- Run `npm test` for the full suite, including functional tests.
