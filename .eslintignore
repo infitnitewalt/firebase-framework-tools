@@ -1,2 +1,5 @@
 dist
 node_modules
+
+# Temporary starter copies and build output from functional tests
+/packages/@apphosting/*/e2e/runs/
