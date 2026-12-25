@@ -89,16 +89,16 @@ const tests = await Promise.all(
 
     const [runScript, ...runArgs] = runCommand.split(" ");
     let resolveHostname: (it: string) => void;
-    let rejectHostname: () => void;
+    let rejectHostname: (error: Error) => void;
     const hostnamePromise = new Promise<string>((resolve, reject) => {
       resolveHostname = resolve;
       rejectHostname = reject;
     });
     const port = 8080 + Math.floor(Math.random() * 1000);
     console.log(`[${runId}] > PORT=${port} ${runCommand}`);
+    // Spawn Node directly so teardown kills the server itself.
     const run = spawn(runScript, runArgs, {
       cwd,
-      shell: true,
       env: {
         ...process.env,
         NODE_ENV: "production",
@@ -115,10 +115,9 @@ const tests = await Promise.all(
         run.kill("SIGKILL");
       }
     });
-    run.on("close", (code) => {
-      if (code) {
-        rejectHostname();
-      }
+    run.on("error", (error) => rejectHostname(error));
+    run.on("close", (code, signal) => {
+      rejectHostname(new Error(`Server exited before readiness: ${signal ?? code}`));
     });
     const host = await hostnamePromise;
 

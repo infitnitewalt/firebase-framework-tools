@@ -139,7 +139,7 @@ for (const scenario of scenarios) {
 
     const [runScript, ...runArgs] = runCommand.split(" ");
     let resolveHostname: (it: string) => void;
-    let rejectHostname: () => void;
+    let rejectHostname: (error: Error) => void;
     const hostnamePromise = new Promise<string>((resolve, reject) => {
       resolveHostname = resolve;
       rejectHostname = reject;
@@ -149,9 +149,9 @@ for (const scenario of scenarios) {
     console.log(`[${runId}] > PORT=${port} ${runCommand} (output written to ${runLogPath})`);
     const runLogStream = fsExtra.createWriteStream(runLogPath);
 
+    // Spawn Node directly so teardown kills the server itself.
     const run = spawn(runScript, runArgs, {
       cwd,
-      shell: true,
       env: {
         NODE_ENV: "production",
         PORT: port.toString(),
@@ -174,11 +174,10 @@ for (const scenario of scenarios) {
       }
     });
 
-    run.on("close", (code) => {
+    run.on("error", (error) => rejectHostname(error));
+    run.on("close", (code, signal) => {
       runLogStream.end();
-      if (code) {
-        rejectHostname();
-      }
+      rejectHostname(new Error(`Server exited before readiness: ${signal ?? code}`));
     });
     const host = await hostnamePromise;
 
