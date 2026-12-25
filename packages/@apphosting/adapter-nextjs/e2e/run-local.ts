@@ -82,7 +82,9 @@ const selected = requested.length
 const unknown = requested.filter((name) => !scenarios.some((s) => s.name === name));
 if (unknown.length) {
   throw new Error(
-    `Unknown scenario(s): ${unknown.join(", ")}. Available: ${scenarios.map((s) => s.name).join(", ")}`,
+    `Unknown scenario(s): ${unknown.join(", ")}. Available: ${scenarios
+      .map((s) => s.name)
+      .join(", ")}`,
   );
 }
 
